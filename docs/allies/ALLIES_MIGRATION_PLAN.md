@@ -17,10 +17,11 @@ Tidak ada pemindahan kode atau perubahan produksi sebelum audit, desain, backup,
 - Hasil: baseline current state yang diverifikasi.
 
 ## Tahap 2 — Fondasi repository ALLIES
-- Gunakan repository privat terpisah.
+- Gunakan repository terpisah dengan akses yang dibatasi sesuai kebijakan internal.
 - Simpan dokumentasi, aturan AI, keputusan, dan roadmap.
 - Belum menyalin seluruh kode STARS.
 - Tambahkan CI dasar hanya setelah struktur aplikasi diputuskan.
+- Pastikan visibilitas dan hak akses repository sesuai kebijakan RSUD sebelum menambahkan kode atau konfigurasi sensitif.
 
 ## Tahap 3 — Desain kontrak integrasi
 - Definisikan API, autentikasi service-to-service, scopes, rate limits, versioning, dan audit.
