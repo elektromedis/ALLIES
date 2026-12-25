@@ -9,7 +9,11 @@ Endpoint `/api/integrasi/allies` saat ini memakai satu environment variable `INT
 - GET: ringkasan lintas unit, termasuk kode alat, nama alat, unit kerja, status kalibrasi, skor, dan daftar prioritas.
 - POST: pertanyaan ke ALLIES dengan akses data lintas unit melalui `jawabAI(..., null)` atau `jawabAllies(..., null)`.
 
-Token yang sama juga dipakai oleh integrasi STARS–SMART MFK pada helper integrasi umum. Karena itu, mengganti atau mempersempit token tanpa inventarisasi konsumen dapat memutus integrasi lain.
+Token yang sama juga dipakai oleh integrasi STARS–SMART MFK pada helper integrasi umum. Kode helper `stars/src/lib/integrasi.ts` mendokumentasikan bahwa `INTEGRASI_TOKEN` dipakai pada bridging STARS ↔ SMART MFK; STARS juga mengirim token itu ke SMART MFK untuk mengambil ringkasan dan meminta sinkronisasi.
+
+**Konfirmasi pengguna:** n8n digunakan untuk kedua konteks, yaitu ALLIES dan STARS–SMART MFK. Namun, daftar workflow, node, kredensial, dan endpoint aktual di dalam folder Google Drive belum diverifikasi. Konfirmasi ini tidak membuktikan bahwa semua workflow memakai token yang sama secara langsung.
+
+Karena itu, mengganti atau mempersempit token tanpa inventarisasi konsumen dapat memutus integrasi lain.
 
 ## 2. Sasaran keamanan
 
@@ -66,7 +70,7 @@ Jika workflow hanya membutuhkan jumlah total, endpoint sebaiknya mengembalikan a
 
 ## 6. Urutan migrasi tanpa memutus workflow
 
-1. Inventarisasi semua workflow n8n yang memanggil route ini dan endpoint SMART MFK.
+1. Inventarisasi semua workflow n8n yang memanggil route ALLIES dan endpoint SMART MFK.
 2. Catat data yang benar-benar diperlukan tiap workflow, unit, frekuensi, pemilik, dan dampak bila terhenti.
 3. Buat kredensial baru per workflow di secret store n8n dan konfigurasi server.
 4. Uji token baru di staging dengan data sintetis dan scope minimal.
@@ -74,7 +78,7 @@ Jika workflow hanya membutuhkan jumlah total, endpoint sebaiknya mengembalikan a
 6. Setelah seluruh konsumen terverifikasi, nonaktifkan token lama khusus ALLIES.
 7. Rotasi token integrasi SMART MFK secara terpisah bila ada indikasi kredensial dipakai bersama terlalu luas.
 
-Jangan mencabut `INTEGRASI_TOKEN` sebelum semua pemakai SMART MFK dan ALLIES terpetakan.
+**Larangan sementara:** jangan mengganti, menghapus, atau merotasi `INTEGRASI_TOKEN`; jangan mengubah credential n8n atau endpoint produksi sampai seluruh workflow yang terdampak terpetakan dan ada rencana rollback.
 
 ## 7. Tes penerimaan minimum
 
@@ -91,12 +95,20 @@ Jangan mencabut `INTEGRASI_TOKEN` sebelum semua pemakai SMART MFK dan ALLIES ter
 
 ## 8. Batasan dan keputusan yang diperlukan sebelum implementasi
 
-Dokumen ini tidak mengubah kode, secret, workflow n8n, atau konfigurasi produksi.
+Dokumen ini tidak mengubah kode aplikasi, secret, workflow n8n, atau konfigurasi produksi.
 
-Sebelum implementasi, perlu konfirmasi:
+Belum diverifikasi karena export workflow Google Drive belum dapat diakses:
 1. Daftar workflow/konsumen n8n yang memakai endpoint ALLIES dan SMART MFK.
-2. Apakah setiap workflow hanya membutuhkan agregat, daftar prioritas alat, atau chatbot.
-3. Apakah akses n8n lintas unit memang diperlukan; bila ya, workflow mana dan alasan operasionalnya.
-4. Apakah tahap pertama menggunakan dua environment token atau langsung registry token per client.
+2. Node HTTP Request, URL, metode, header, serta credential reference aktual.
+3. Apakah setiap workflow hanya membutuhkan agregat, daftar prioritas alat, atau chatbot.
+4. Apakah akses n8n lintas unit memang diperlukan; bila ya, workflow mana dan alasan operasionalnya.
+5. Apakah tahap pertama menggunakan dua environment token atau langsung registry token per client.
 
-Rekomendasi: mulai dengan dua token environment untuk migrasi terkendali, lalu pindah ke registry token per client setelah pola konsumen diketahui. Jangan mengaktifkan akses lintas unit secara default.
+Rekomendasi: mulai dengan pemetaan workflow dan dua token environment untuk migrasi terkendali, lalu pindah ke registry token per client setelah pola konsumen diketahui. Jangan mengaktifkan akses lintas unit secara default.
+
+## 9. Sumber pemeriksaan dan batas audit
+
+- Kode STARS `stars/src/app/api/integrasi/allies/route.ts`: endpoint GET dan POST ALLIES.
+- Kode STARS `stars/src/lib/integrasi.ts`: helper `tolakTanpaToken()` dan bridging STARS–SMART MFK.
+- Konfirmasi pengguna bahwa n8n dipakai untuk kedua konteks.
+- Folder Google Drive yang diberikan pengguna belum berhasil dibaca dalam sesi ini; tidak ada workflow JSON yang diklaim sudah diperiksa.
